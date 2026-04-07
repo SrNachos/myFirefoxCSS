@@ -1,0 +1,676 @@
+/* ==========================================================================
+ *  Glass Nocturna — userChrome.css
+ *  Mood: late-evening dark blue, frosted glass, soft blue gradient accents,
+ *  rounded corners, slow-paced transitions.
+ *  --------------------------------------------------------------------------
+ *  Notes:
+ *  • Put this file in: <your Firefox profile>/chrome/userChrome.css
+ *  • about:config flags recommended:
+ *      - toolkit.legacyUserProfileCustomizations.stylesheets = true
+ *      - layout.css.backdrop-filter.enabled = true   (for blur)
+ *  ========================================================================== */
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+
+    :root {
+        color-scheme: dark;
+        /* Base colors */
+        --gn-bg: rgba(9, 14, 28, 0.45);          /* translucent deep blue */
+        --gn-bg-strong: rgba(9, 14, 28, 0.72);   /* stronger glass when focused */
+        --gn-fg: #dbe6ff;                        /* foreground text */
+        --gn-fg-dim: #a9b6d9;
+
+        /* Accent: lighter blue gradient */
+        --gn-accent-1: #4bb6ff;
+        --gn-accent-2: #8fe3ff;
+        --gn-accent-grad: linear-gradient(135deg, var(--gn-accent-1), var(--gn-accent-2));
+
+        /* Borders / lines */
+        --gn-stroke: rgba(120, 170, 255, 0.18);
+        --gn-stroke-strong: rgba(120, 170, 255, 0.35);
+
+        /* Radii & motion */
+        --gn-radius: 12px;
+        --gn-radius-sm: 10px;
+        --gn-radius-xs: 8px;
+        --gn-ease: cubic-bezier(.2, .6, .2, 1);
+        --gn-t-fast: 70ms var(--gn-ease);
+        --gn-t-slow: 140ms var(--gn-ease);
+
+        /* Glow */
+        --gn-glow: 0 0 0 1px rgba(120, 200, 255, 0.18), 0 8px 28px rgba(0, 120, 255, 0.22);
+    }
+
+    /* ---------- Global glass ---------- */
+    #navigator-toolbox,
+    #nav-bar,
+    #TabsToolbar,
+    #toolbar-menubar,
+    #PersonalToolbar {
+    background-color: var(--gn-bg) !important;
+    backdrop-filter: blur(22px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(120%) !important;
+    color: var(--gn-fg) !important;
+    border: none !important;
+    }
+
+    /* Fallback if backdrop-filter is off: deepen the base */
+    @supports not (backdrop-filter: blur(1px)) {
+        #navigator-toolbox,
+        #nav-bar,
+        #TabsToolbar,
+        #toolbar-menubar,
+        #PersonalToolbar {
+        background-color: #0b142a !important;
+        }
+    }
+
+    /* ---------- Tabs (Proton) ---------- */
+    .tabbrowser-tab {
+        margin-block: 6px !important;
+        margin-inline: 4px !important;
+        border-radius: var(--gn-radius) !important;
+    }
+
+    .tab-background {
+        position: relative !important;
+        border-radius: var(--gn-radius) !important;
+        background: rgba(18, 26, 48, 0.38) !important;
+        border: 1px solid var(--gn-stroke) !important;
+        backdrop-filter: blur(14px) saturate(120%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+        transition: background var(--gn-t-slow), border-color var(--gn-t-slow), box-shadow var(--gn-t-slow) !important;
+    }
+
+    .tabbrowser-tab:hover .tab-background {
+        background: rgba(18, 26, 48, 0.5) !important;
+        border-color: var(--gn-stroke-strong) !important;
+    }
+
+    .tabbrowser-tab[selected="true"] .tab-background {
+        background: var(--gn-bg-strong) !important;
+        border-color: var(--gn-stroke-strong) !important;
+        box-shadow: var(--gn-glow) inset !important;
+    }
+
+    /* Accent underline on active tab */
+    .tabbrowser-tab[selected="true"] .tab-background::after {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 3px;
+        height: 2px;
+        background: var(--gn-accent-grad);
+        border-radius: 2px;
+        filter: drop-shadow(0 0 6px rgba(120, 200, 255, .45));
+    }
+
+    .tab-label {
+        color: var(--gn-fg-dim) !important;
+        transition: color var(--gn-t-slow) !important;
+    }
+
+    .tabbrowser-tab[selected="true"] .tab-label {
+        color: var(--gn-fg) !important;
+    }
+
+    /* Hide loud tab attention color; replace with soft glow */
+    .tabbrowser-tab[attention="true"] .tab-background {
+        box-shadow: 0 0 0 1px rgba(120, 200, 255, 0.25), 0 0 18px rgba(120, 200, 255, 0.32) inset !important;
+    }
+
+    /* ---------- URL bar & search bar ---------- */
+    #urlbar,
+    #searchbar {
+    --toolbar-field-focus-border-color: transparent !important;
+    border-radius: var(--gn-radius) !important;
+    }
+
+    #urlbar-background,
+    #searchbar {
+    background: rgba(14, 22, 42, 0.42) !important;
+    border: 1px solid var(--gn-stroke) !important;
+    backdrop-filter: blur(20px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(120%) !important;
+    transition: background var(--gn-t-slow), border-color var(--gn-t-slow), box-shadow var(--gn-t-slow) !important;
+    }
+
+    #urlbar[breakout-extend="true"] > #urlbar-background,
+    #urlbar[focused="true"] > #urlbar-background {
+    background: var(--gn-bg-strong) !important;
+    border-color: var(--gn-stroke-strong) !important;
+    box-shadow: var(--gn-glow) !important;
+    }
+
+    /* URL suggestions popup */
+    #urlbarView,
+    #PopupAutoCompleteRichResult {
+    background: rgba(12, 18, 36, 0.6) !important;
+    border: 1px solid var(--gn-stroke) !important;
+    backdrop-filter: blur(18px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
+    border-radius: var(--gn-radius) !important;
+    overflow: hidden !important;
+    }
+
+    .urlbarView-row:not([selected]):hover {
+        background: rgba(120, 170, 255, 0.07) !important;
+    }
+
+    .urlbarView-row[selected] {
+        background: rgba(120, 170, 255, 0.12) !important;
+    }
+
+    /* ---------- Toolbars & buttons ---------- */
+    toolbar,
+    #nav-bar {
+    border: none !important;
+    }
+
+    toolbarbutton {
+        border-radius: var(--gn-radius-sm) !important;
+        transition: background var(--gn-t-slow), box-shadow var(--gn-t-slow), transform var(--gn-t-fast) !important;
+    }
+
+    toolbarbutton:hover {
+        background: rgba(120, 170, 255, 0.10) !important;
+    }
+
+    toolbarbutton[open="true"],
+    toolbarbutton:active {
+        background: rgba(120, 170, 255, 0.16) !important;
+        box-shadow: 0 0 0 1px var(--gn-stroke-strong) inset !important;
+    }
+
+    /* ---------- Panels / menus ---------- */
+    menupopup,
+    panel,
+    panelview,
+    .panel-subview-body,
+    .PanelUI-subView {
+        -moz-appearance: none !important;
+        background: rgba(11, 18, 34, 0.66) !important;
+        color: var(--gn-fg) !important;
+        border: 1px solid var(--gn-stroke) !important;
+        border-radius: var(--gn-radius) !important;
+        backdrop-filter: blur(20px) saturate(120%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(120%) !important;
+        overflow: hidden !important;
+    }
+
+    menuseparator {
+        -moz-appearance: none !important;
+        border-color: rgba(120, 170, 255, 0.15) !important;
+    }
+
+    /* ---------- Sidebar ---------- */
+    #sidebar-box,
+    #sidebar,
+    #sidebar-header {
+    background: rgba(10, 16, 32, 0.5) !important;
+    color: var(--gn-fg) !important;
+    border-inline: 1px solid var(--gn-stroke) !important;
+    backdrop-filter: blur(18px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
+    }
+
+    /* ---------- Find bar, downloads, library ---------- */
+    #browser-bottombox,
+    #downloadsPanel,
+    #downloadsListBox,
+    #downloadsRichListBox,
+    #PlacesToolbar,
+    #places,
+    #placesView {
+    background: rgba(12, 18, 36, 0.5) !important;
+    border-color: var(--gn-stroke) !important;
+    backdrop-filter: blur(18px) saturate(120%) !important;
+    }
+
+    /* ---------- Tabs toolbar spacing adjustments ---------- */
+    :root[uidensity="compact"] .tabbrowser-tab { margin-block: 4px !important; }
+    :root[uidensity="compact"] #TabsToolbar { padding-block: 2px !important; }
+
+    /* ---------- Scrollbars (slim, blue accent) ---------- */
+    scrollbar {
+        -moz-appearance: none !important;
+        background-color: transparent !important;
+    }
+    scrollbar thumb {
+        background: linear-gradient(180deg, rgba(120,170,255,.35), rgba(120,170,255,.15)) !important;
+        border: 1px solid rgba(120,170,255,.25) !important;
+        border-radius: var(--gn-radius-xs) !important;
+    }
+    scrollbar thumb:hover {
+        background: linear-gradient(180deg, rgba(120,170,255,.5), rgba(120,170,255,.2)) !important;
+    }
+
+    /* ---------- Selection / text highlight ---------- */
+    ::selection { background: rgba(120, 170, 255, 0.35) !important; color: #ffffff !important; }
+    ::-moz-selection { background: rgba(120, 170, 255, 0.35) !important; color: #ffffff !important; }
+
+}@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+
+/* =========================================================
+ *  GLASS NOCTURNA — Firefox userChrome.css
+ *  Mood:
+ *  near-black deep blue
+ *  navy layered glass
+ *  cyan horizon glow
+ *  rounded corners + blur
+ *  hidden bookmarks bar on hover
+ *  ========================================================= */
+
+:root {
+    /* Core palette */
+    --gn-bg-0: rgba(4, 8, 18, 0.82);      /* near-black blue */
+    --gn-bg-1: rgba(8, 16, 32, 0.74);     /* main glass */
+    --gn-bg-2: rgba(14, 28, 52, 0.66);    /* lighter navy */
+    --gn-bg-3: rgba(20, 42, 78, 0.55);    /* navy layer */
+    --gn-accent: #73e7ff;                 /* cyan horizon */
+    --gn-accent-soft: rgba(115, 231, 255, 0.18);
+    --gn-accent-strong: rgba(115, 231, 255, 0.34);
+    --gn-text: #dbe8ff;
+    --gn-text-dim: #a8b8d8;
+    --gn-border: rgba(140, 205, 255, 0.14);
+    --gn-shadow: rgba(0, 0, 0, 0.38);
+
+    --gn-radius-xl: 18px;
+    --gn-radius-lg: 14px;
+    --gn-radius-md: 10px;
+    --gn-radius-sm: 8px;
+
+    --gn-blur: blur(20px);
+    --gn-bookmarks-height: 38px;
+}
+
+/* ---------- Main browser background ---------- */
+
+#main-window,
+#toolbar-menubar,
+#navigator-toolbox,
+#browser,
+#appcontent,
+browser,
+tabpanels {
+    background:
+    linear-gradient(
+        180deg,
+        rgba(18, 38, 72, 0.22) 0%,
+                    rgba(7, 12, 24, 0.08) 18%,
+                    rgba(3, 6, 14, 0.00) 36%
+    ),
+    linear-gradient(
+        180deg,
+        rgba(8, 16, 34, 0.92) 0%,
+                    rgba(5, 10, 20, 0.96) 62%,
+                    rgba(2, 4, 10, 0.98) 100%
+    ) !important;
+    color: var(--gn-text) !important;
+}
+
+/* ---------- Top toolbox with cyan horizon ---------- */
+
+#navigator-toolbox {
+appearance: none !important;
+border: none !important;
+box-shadow:
+0 10px 30px -20px var(--gn-shadow),
+inset 0 -1px 0 rgba(255,255,255,0.04) !important;
+background:
+linear-gradient(
+    180deg,
+    rgba(18, 38, 72, 0.28) 0%,
+                rgba(10, 19, 36, 0.70) 28%,
+                rgba(7, 12, 24, 0.88) 65%,
+                rgba(4, 8, 18, 0.92) 100%
+),
+linear-gradient(
+    90deg,
+    rgba(0,0,0,0) 0%,
+                rgba(115, 231, 255, 0.05) 18%,
+                rgba(115, 231, 255, 0.16) 50%,
+                rgba(115, 231, 255, 0.05) 82%,
+                rgba(0,0,0,0) 100%
+) !important;
+backdrop-filter: var(--gn-blur) saturate(140%) !important;
+}
+
+/* Thin cyan line on the horizon */
+#navigator-toolbox::after {
+content: "";
+display: block;
+height: 1px;
+margin: 0 14px;
+background:
+linear-gradient(
+    90deg,
+    rgba(0,0,0,0) 0%,
+                rgba(115,231,255,0.28) 18%,
+                rgba(115,231,255,0.90) 50%,
+                rgba(115,231,255,0.28) 82%,
+                rgba(0,0,0,0) 100%
+) !important;
+box-shadow: 0 0 10px rgba(115,231,255,0.35);
+pointer-events: none;
+}
+
+/* ---------- Tabs bar ---------- */
+
+#TabsToolbar {
+background: transparent !important;
+border: none !important;
+}
+
+#tabbrowser-tabs {
+--tab-min-height: 34px !important;
+}
+
+.tabbrowser-tab {
+    padding-inline: 1px !important;
+}
+
+.tabbrowser-tab .tab-background {
+    margin-block: 3px 2px !important;
+    border-radius: var(--gn-radius-lg) !important;
+    border: 1px solid transparent !important;
+    background:
+    linear-gradient(
+        180deg,
+        rgba(255,255,255,0.04) 0%,
+                    rgba(255,255,255,0.015) 100%
+    ),
+    linear-gradient(
+        180deg,
+        rgba(14, 28, 52, 0.52) 0%,
+                    rgba(8, 16, 30, 0.42) 100%
+    ) !important;
+    box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 6px 16px -12px rgba(0,0,0,0.6) !important;
+    border-color: rgba(130, 190, 255, 0.06) !important;
+}
+
+.tabbrowser-tab:hover .tab-background {
+    background:
+    linear-gradient(
+        180deg,
+        rgba(115,231,255,0.10) 0%,
+                    rgba(255,255,255,0.02) 100%
+    ),
+    linear-gradient(
+        180deg,
+        rgba(18, 36, 64, 0.70) 0%,
+                    rgba(10, 20, 38, 0.62) 100%
+    ) !important;
+    border-color: rgba(115,231,255,0.16) !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+    background:
+    linear-gradient(
+        180deg,
+        rgba(115,231,255,0.16) 0%,
+                    rgba(115,231,255,0.04) 18%,
+                    rgba(255,255,255,0.02) 100%
+    ),
+    linear-gradient(
+        180deg,
+        rgba(22, 44, 84, 0.88) 0%,
+                    rgba(10, 18, 34, 0.82) 100%
+    ) !important;
+    border-color: rgba(115,231,255,0.22) !important;
+    box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    0 0 0 1px rgba(115,231,255,0.05),
+    0 10px 24px -18px rgba(115,231,255,0.50) !important;
+}
+
+.tab-label,
+.tab-icon-image,
+.tab-close-button {
+    color: var(--gn-text) !important;
+    fill: var(--gn-text) !important;
+}
+
+/* ---------- Toolbar buttons ---------- */
+
+toolbarbutton {
+    border-radius: 999px !important;
+}
+
+toolbarbutton:hover {
+    background: linear-gradient(
+        180deg,
+        rgba(115,231,255,0.12),
+                                rgba(255,255,255,0.04)
+    ) !important;
+}
+
+toolbarbutton:hover .toolbarbutton-icon,
+toolbarbutton:hover image {
+    fill: var(--gn-accent) !important;
+}
+
+/* ---------- Navigation bar ---------- */
+
+#nav-bar {
+background: transparent !important;
+border: none !important;
+box-shadow: none !important;
+padding: 4px 6px 6px !important;
+}
+
+#urlbar-container,
+#search-container {
+padding-block: 0 !important;
+}
+
+#urlbar,
+#searchbar {
+--toolbar-field-background-color: transparent !important;
+--toolbar-field-color: var(--gn-text) !important;
+--toolbar-field-border-color: transparent !important;
+--toolbar-field-focus-border-color: rgba(115,231,255,0.35) !important;
+--toolbar-field-focus-background-color: transparent !important;
+}
+
+#urlbar-background,
+#searchbar {
+border: 1px solid var(--gn-border) !important;
+border-radius: 999px !important;
+background:
+linear-gradient(
+    180deg,
+    rgba(255,255,255,0.05) 0%,
+                rgba(255,255,255,0.015) 100%
+),
+linear-gradient(
+    180deg,
+    rgba(12, 26, 48, 0.70) 0%,
+                rgba(7, 13, 26, 0.62) 100%
+) !important;
+backdrop-filter: blur(18px) saturate(150%) !important;
+box-shadow:
+inset 0 1px 0 rgba(255,255,255,0.05),
+0 8px 20px -16px rgba(0,0,0,0.7) !important;
+}
+
+#urlbar:hover #urlbar-background,
+#searchbar:hover {
+border-color: rgba(115,231,255,0.20) !important;
+}
+
+#urlbar[open] #urlbar-background,
+#urlbar[focused] #urlbar-background {
+border-color: rgba(115,231,255,0.38) !important;
+box-shadow:
+inset 0 1px 0 rgba(255,255,255,0.08),
+0 0 0 1px rgba(115,231,255,0.05),
+0 0 22px rgba(115,231,255,0.10) !important;
+}
+
+/* Address bar popup */
+.urlbarView {
+    margin-top: 8px !important;
+    border: 1px solid rgba(115,231,255,0.14) !important;
+    border-radius: var(--gn-radius-xl) !important;
+    overflow: hidden !important;
+    background:
+    linear-gradient(
+        180deg,
+        rgba(18, 34, 60, 0.82) 0%,
+                    rgba(9, 16, 30, 0.88) 100%
+    ) !important;
+    backdrop-filter: blur(22px) saturate(150%) !important;
+    box-shadow:
+    0 18px 40px -22px rgba(0,0,0,0.85),
+    0 0 24px rgba(115,231,255,0.08) !important;
+}
+
+.urlbarView-row:hover,
+.urlbarView-row[selected] {
+    background:
+    linear-gradient(
+        90deg,
+        rgba(115,231,255,0.10),
+                    rgba(115,231,255,0.04)
+    ) !important;
+}
+
+.urlbarView-url,
+#urlbar-input,
+.searchbar-textbox {
+    color: var(--gn-text) !important;
+}
+
+/* ---------- Bookmarks toolbar hidden until hover ---------- */
+
+/* Keep the toolbar enabled in Firefox settings, but visually collapse it */
+#PersonalToolbar {
+position: relative !important;
+z-index: 1 !important;
+min-height: 0 !important;
+max-height: 0 !important;
+opacity: 0 !important;
+overflow: hidden !important;
+margin-top: 0 !important;
+padding: 0 10px !important;
+background:
+linear-gradient(
+    180deg,
+    rgba(16, 32, 56, 0.68) 0%,
+                rgba(8, 14, 28, 0.74) 100%
+) !important;
+backdrop-filter: blur(18px) saturate(140%) !important;
+border: none !important;
+transition:
+max-height 80ms ease,
+opacity 70ms ease,
+padding 80ms ease !important;
+}
+
+/* Reveal on hover over the whole toolbox area */
+#navigator-toolbox:hover > #PersonalToolbar,
+#PersonalToolbar:hover {
+max-height: var(--gn-bookmarks-height) !important;
+opacity: 1 !important;
+padding-top: 4px !important;
+padding-bottom: 6px !important;
+}
+
+/* Bookmarks items */
+#PlacesToolbarItems .bookmark-item,
+#PlacesToolbarItems toolbarbutton {
+margin: 2px 4px !important;
+padding: 6px 10px !important;
+border-radius: 999px !important;
+color: var(--gn-text-dim) !important;
+transition: background 160ms ease, color 160ms ease !important;
+}
+
+#PlacesToolbarItems .bookmark-item:hover,
+#PlacesToolbarItems toolbarbutton:hover {
+background:
+linear-gradient(
+    180deg,
+    rgba(115,231,255,0.12),
+                rgba(255,255,255,0.03)
+) !important;
+color: var(--gn-text) !important;
+}
+
+/* ---------- Panels / menus ---------- */
+
+menupopup,
+panel,
+#customizationui-widget-panel,
+.panel-arrowcontent {
+    --panel-background: rgba(10, 18, 34, 0.82) !important;
+    --panel-color: var(--gn-text) !important;
+    --arrowpanel-background: rgba(10, 18, 34, 0.82) !important;
+    --arrowpanel-color: var(--gn-text) !important;
+    --arrowpanel-border-color: rgba(115,231,255,0.14) !important;
+}
+
+.panel-arrowcontent,
+menupopup {
+    border-radius: var(--gn-radius-xl) !important;
+    border: 1px solid rgba(115,231,255,0.14) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    box-shadow:
+    0 18px 36px -18px rgba(0,0,0,0.85),
+    0 0 20px rgba(115,231,255,0.06) !important;
+}
+
+/* ---------- Sidebar / library / downloads-ish surfaces ---------- */
+
+#sidebar-box,
+#sidebar-header,
+#history-panel,
+#bookmarksPanel,
+#downloadsPanel-mainView {
+background:
+linear-gradient(
+    180deg,
+    rgba(17, 32, 58, 0.78) 0%,
+                rgba(8, 14, 26, 0.86) 100%
+) !important;
+color: var(--gn-text) !important;
+border-color: rgba(115,231,255,0.12) !important;
+}
+
+/* ---------- Window controls and misc ---------- */
+
+.titlebar-button {
+    border-radius: 999px !important;
+}
+
+.titlebar-button:hover {
+    background:
+    linear-gradient(
+        180deg,
+        rgba(115,231,255,0.12),
+                    rgba(255,255,255,0.03)
+    ) !important;
+}
+
+/* Remove hard edges in a few common spots */
+#nav-bar,
+#TabsToolbar,
+#PersonalToolbar,
+#urlbar-background,
+.urlbarView,
+.panel-arrowcontent,
+menupopup {
+    border-top-left-radius: var(--gn-radius-xl) !important;
+    border-top-right-radius: var(--gn-radius-xl) !important;
+}
+
+/* Optional: slightly round browser content corners against the chrome */
+#tabbrowser-tabbox,
+#appcontent {
+border-radius: 16px 16px 0 0 !important;
+overflow: clip !important;
+}
