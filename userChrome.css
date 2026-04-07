@@ -1,13 +1,10 @@
 /* ==========================================================================
  *  Glass Nocturna — userChrome.css
- *  Mood: late-evening dark blue, frosted glass, soft blue gradient accents,
- *  rounded corners, slow-paced transitions.
+ *  Mood: late-evening dark blue, blurry glass, soft cyan gradient accents,
+ *  rounded corners, fast transitions.
  *  --------------------------------------------------------------------------
  *  Notes:
- *  • Put this file in: <your Firefox profile>/chrome/userChrome.css
- *  • about:config flags recommended:
- *      - toolkit.legacyUserProfileCustomizations.stylesheets = true
- *      - layout.css.backdrop-filter.enabled = true   (for blur)
+ *  create the chrome folder insite mozilla firefox's profile folder, and then paste this into it! don't forget to also update the about:config and restart the browser.
  *  ========================================================================== */
 
 @-moz-document url("chrome://browser/content/browser.xhtml") {
